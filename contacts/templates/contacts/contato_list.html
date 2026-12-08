@@ -4,7 +4,12 @@
   <ul>{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>
 {% endif %}
 
-<p><a href="{% url 'contato_create' %}">+ Novo contato</a> | <a href="{% url 'envio_list' %}">Ver envios</a></p>
+<p>
+  <a href="{% url 'contato_create' %}">+ Novo contato</a> |
+  <a href="{% url 'importar_contatos' %}">Importar planilha</a> |
+  <a href="{% url 'envio_list' %}">Ver envios</a> |
+  <a href="{% url 'painel' %}">Painel</a>
+</p>
 
 <table border="1" cellpadding="6" cellspacing="0">
   <tr><th>Nome</th><th>Email</th><th>Status</th><th>Ações</th></tr>

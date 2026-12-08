@@ -2,15 +2,13 @@ from django.conf import settings
 from django.db import models
 
 
+# [1] Contato — a pessoa/RH que recebe os emails de prospecção
 class Contato(models.Model):
-    """Uma pessoa/RH de empresa para quem os emails de prospecção são enviados."""
-
     STATUS_CHOICES = [
         ("valido", "Válido"),
         ("invalido", "Inválido (bounce)"),
     ]
 
-    # related_name="contatos" permite fazer usuario.contatos.all()
     usuario = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="contatos"
     )
@@ -23,16 +21,14 @@ class Contato(models.Model):
         return self.nome
 
 
+# [2] Envio — um email para um Contato (1 Contato -> N Envios)
 class Envio(models.Model):
-    """Um email enviado para um Contato. Cada Contato pode ter vários Envios (1:N)."""
-
     STATUS_CHOICES = [
         ("enviado", "Enviado"),
         ("pendente", "Pendente"),
         ("bounce", "Bounce (falhou)"),
     ]
 
-    # on_delete=CASCADE: se o contato for excluído, os envios dele também são
     contato = models.ForeignKey(Contato, on_delete=models.CASCADE, related_name="envios")
     assunto = models.CharField("Assunto", max_length=200)
     corpo = models.TextField("Corpo do email")
@@ -41,3 +37,11 @@ class Envio(models.Model):
 
     def __str__(self):
         return f"{self.assunto} → {self.contato.nome}"
+
+    # [3] Regra de negócio: envio com bounce marca o contato como inválido.
+    # Fica no save() para valer em qualquer tela que salve um Envio (CRUD, admin etc.).
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        if self.status == "bounce" and self.contato.status != "invalido":
+            self.contato.status = "invalido"
+            self.contato.save(update_fields=["status"])

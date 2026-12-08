@@ -1,0 +1,30 @@
+{# [1] Painel de resumo — números vindos da view painel #}
+<h2>Painel</h2>
+
+<p>
+  <a href="{% url 'contato_list' %}">Contatos</a> |
+  <a href="{% url 'envio_list' %}">Envios</a> |
+  <a href="{% url 'importar_contatos' %}">Importar contatos</a> |
+  <a href="{% url 'disparar_envios' %}">Criar envios em lote</a>
+</p>
+
+<table border="1" cellpadding="8" cellspacing="0">
+  <tr><th colspan="2">Contatos</th></tr>
+  <tr><td>Total de contatos</td><td>{{ total_contatos }}</td></tr>
+  <tr><td>Contatos inválidos (bounce)</td><td>{{ contatos_invalidos }}</td></tr>
+  <tr><th colspan="2">Envios</th></tr>
+  <tr><td>Total de envios</td><td>{{ total_envios }}</td></tr>
+  <tr><td>Enviados</td><td>{{ enviados }}</td></tr>
+  <tr><td>Pendentes</td><td>{{ pendentes }}</td></tr>
+  <tr><td>Bounces</td><td>{{ bounces }}</td></tr>
+  <tr><td>Taxa de bounce</td><td>{{ taxa_bounce }}%</td></tr>
+</table>
+
+<h3>Últimos envios</h3>
+<ul>
+  {% for e in ultimos_envios %}
+    <li>{{ e.contato.nome }} — {{ e.assunto }} ({{ e.get_status_display }})</li>
+  {% empty %}
+    <li>Nenhum envio ainda.</li>
+  {% endfor %}
+</ul>

@@ -1,0 +1,33 @@
+{# [1] Importação de contatos por planilha CSV #}
+<h2>Importar contatos</h2>
+
+{% if messages %}
+  <ul>{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>
+{% endif %}
+
+<p>O arquivo .csv precisa ter, na primeira linha, as colunas <strong>nome</strong> e <strong>email</strong>.</p>
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Importar</button>
+</form>
+
+{# [2] Resultado da importação (só aparece depois de enviar o arquivo) #}
+{% if resultado %}
+  <h3>Resultado</h3>
+  <ul>
+    <li>Importados: {{ resultado.importados }}</li>
+    <li>Ignorados por já existirem: {{ resultado.duplicados }}</li>
+    <li>Linhas com problema: {{ resultado.invalidos|length }}</li>
+  </ul>
+  {% if resultado.invalidos %}
+    <ul>
+      {% for linha, motivo in resultado.invalidos %}
+        <li>Linha {{ linha }}: {{ motivo }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endif %}
+
+<p><a href="{% url 'contato_list' %}">Ver contatos</a></p>
